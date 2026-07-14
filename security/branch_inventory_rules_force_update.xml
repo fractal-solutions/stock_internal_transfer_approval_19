@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!--
+        Database-level fix:
+        Update the existing Warehouse Inventory rules to also allow Internal Consumption (stock.scrap with type=internal_consumption)
+        to create/write stock.move and stock.move.line even when there is no picking_id.
+
+        This is needed when the rule was created earlier with a picking-only domain and users cannot edit it in the UI.
+        -->
+
+        <!-- stock.move -->
+        <function model="ir.rule" name="write">
+            <value eval="[ref('stock_internal_transfer_approval.rule_branch_inventory_move')]"/>
+            <value eval="{
+                'domain_force': &quot;['|','|','&amp;',('picking_id.picking_type_id.code','=','incoming'),('picking_id.dest_warehouse_id','=',user.home_warehouse_id.id),'&amp;',('picking_id.picking_type_id.code','in',['outgoing','internal']),('picking_id.src_warehouse_id','=',user.home_warehouse_id.id),'&amp;',('scrap_id','!=',False),('scrap_id.scrap_location_id.usage','=','view')]&quot;,
+                'active': True
+            }"/>
+        </function>
+
+        <!-- stock.move.line -->
+        <function model="ir.rule" name="write">
+            <value eval="[ref('stock_internal_transfer_approval.rule_branch_inventory_move_line')]"/>
+            <value eval="{
+                'domain_force': &quot;['|','|','&amp;',('picking_id.picking_type_id.code','=','incoming'),('picking_id.dest_warehouse_id','=',user.home_warehouse_id.id),'&amp;',('picking_id.picking_type_id.code','in',['outgoing','internal']),('picking_id.src_warehouse_id','=',user.home_warehouse_id.id),'&amp;',('move_id.scrap_id','!=',False),('move_id.scrap_id.scrap_location_id.usage','=','view')]&quot;,
+                'active': True
+            }"/>
+        </function>
+    </data>
+</odoo>

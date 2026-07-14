@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_transfer_request">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="layout_document_title" t-value="''"/>
+                    <div class="page">
+                        <h2 class="text-center">Inter-Warehouse Transfer Request</h2>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td class="fw-bold" style="width:160px;">Request No:</td>
+                                        <td t-out="doc.name"/>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Requested By:</td>
+                                        <td t-out="doc.requested_by_id.name"/>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Date:</td>
+                                        <td t-out="doc.create_date" t-options="{'widget': 'datetime'}"/>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">State:</td>
+                                        <td>
+                                            <span t-out="doc.state" class="badge rounded-pill text-bg-info text-capitalize"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td class="fw-bold" style="width:160px;">Source Warehouse:</td>
+                                        <td t-out="doc.source_warehouse_id.name"/>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold">Destination Warehouse:</td>
+                                        <td t-out="doc.dest_warehouse_id.name"/>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <t t-set="lines" t-value="lines_by_doc.get(doc.id, [])"/>
+                        <table class="table table-sm o_main_table" t-if="lines">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width:40px;">#</th>
+                                    <th>Product</th>
+                                    <th class="text-center">UoM</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th class="text-center" style="width:80px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="lines" t-as="line">
+                                    <tr>
+                                        <td class="text-center" t-out="line_index + 1"/>
+                                        <td t-out="line['product']"/>
+                                        <td class="text-center" t-out="line['uom']"/>
+                                        <td class="text-end" t-out="line['qty']"/>
+                                        <td class="text-center">
+                                            <span style="display:inline-block; width:20px; height:20px; border:2px solid #333; border-radius:3px; vertical-align:middle;"></span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p t-else="">No product lines on this request.</p>
+
+                        <div class="mt-5 pt-3" style="border-top:1px solid #ccc;">
+                            <div class="row">
+                                <div class="col-4">
+                                    <p class="fw-bold mb-5">Picked By:</p>
+                                    <div style="border-bottom:1px solid #999;"></div>
+                                    <small class="text-muted">Name / Signature / Date</small>
+                                </div>
+                                <div class="col-4">
+                                    <p class="fw-bold mb-5">Verified By (Assembly):</p>
+                                    <div style="border-bottom:1px solid #999;"></div>
+                                    <small class="text-muted">Name / Signature / Date</small>
+                                </div>
+                                <div class="col-4">
+                                    <p class="fw-bold mb-5">Received By:</p>
+                                    <div style="border-bottom:1px solid #999;"></div>
+                                    <small class="text-muted">Name / Signature / Date</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_transfer_request" model="ir.actions.report">
+        <field name="name">Transfer Request PDF</field>
+        <field name="model">stock.transfer.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock_internal_transfer_approval.report_transfer_request</field>
+        <field name="report_file">stock_internal_transfer_approval.report_transfer_request</field>
+        <field name="print_report_name">'Transfer Request - %s' % (object.name or '')</field>
+        <field name="binding_model_id" ref="model_stock_transfer_request"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

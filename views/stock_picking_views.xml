@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_internal_transfer_approval" model="ir.ui.view">
+        <field name="name">stock.picking.form.internal.transfer.approval</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_approve_transfer"
+                        string="Approve"
+                        type="object"
+                        class="btn-primary"
+                        invisible="not show_approve_button"/>
+                <button name="action_reject_transfer"
+                        string="Reject"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not show_reject_button"/>
+            </xpath>
+            <xpath expr="//header/button[@name='button_validate'][1]" position="attributes">
+                <attribute name="invisible">state in ('draft', 'confirmed', 'done', 'cancel') or (approval_required and approval_state != 'approved')</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_validate'][2]" position="attributes">
+                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or (approval_required and approval_state != 'approved')</attribute>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <field name="approval_required" invisible="1"/>
+                <field name="show_approve_button" invisible="1"/>
+                <field name="show_reject_button" invisible="1"/>
+                <group string="Approval" invisible="not approval_required">
+                    <field name="approval_state" readonly="1"/>
+                    <field name="approver_user_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="transferred_by_id" readonly="1"/>
+                    <field name="received_by_id" readonly="1"/>
+                </group>
+            </xpath>
+
+            <xpath expr="//field[@name='picking_type_id']" position="after">
+                <field name="transfer_request_ref" readonly="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Approval History" invisible="not approval_required">
+                    <field name="approval_history_ids" readonly="1">
+                        <list>
+                            <field name="user_id"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

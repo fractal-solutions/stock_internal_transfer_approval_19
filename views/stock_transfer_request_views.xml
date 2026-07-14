@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_transfer_request_list" model="ir.ui.view">
+        <field name="name">stock.transfer.request.list</field>
+        <field name="model">stock.transfer.request</field>
+        <field name="arch" type="xml">
+            <list string="Stock Transfer Requests"
+                  decoration-info="state == 'availability_validated'"
+                  decoration-warning="state == 'submitted'"
+                  decoration-success="state in ('received','acknowledged')"
+                  decoration-danger="state == 'cancelled'">
+                <field name="name"/>
+                <field name="state" widget="badge"/>
+                <field name="next_action"/>
+                <field name="requested_by_id"/>
+                <field name="source_warehouse_id"/>
+                <field name="dest_warehouse_id"/>
+                <field name="picking_out_id"/>
+                <field name="picking_in_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_transfer_request_form" model="ir.ui.view">
+        <field name="name">stock.transfer.request.form</field>
+        <field name="model">stock.transfer.request</field>
+        <field name="arch" type="xml">
+            <form string="Stock Transfer Request">
+                <header>
+                    <button name="action_submit"
+                            type="object"
+                            string="Submit"
+                            class="btn-primary"
+                            help="Send this request to the source warehouse for availability validation."
+                            invisible="state != 'draft'"/>
+                    <button name="action_open_replenishment_wizard"
+                            type="object"
+                            string="Populate From Sales"
+                            class="btn-secondary"
+                            help="Populate request lines from Sales Orders or POS sales."
+                            invisible="state not in ('draft','submitted','availability_validated')"/>
+                    <button name="action_approve"
+                            type="object"
+                            string="Approve"
+                            class="btn-primary"
+                            groups="stock_internal_transfer_approval.group_stock_transfer_request_manager"
+                            help="Manager approval creates the outgoing and incoming pickings."
+                            invisible="state != 'availability_validated'"/>
+                    <button name="action_validate_availability"
+                            type="object"
+                            string="Validate Availability"
+                            class="btn-primary"
+                            groups="stock_internal_transfer_approval.group_warehouse_inventory_officer"
+                            confirm="By validating availability, you authorize these quantities for transfer from your warehouse stock once approved. Do you want to continue?"
+                            help="Only the source warehouse inventory officer (not the requester) can validate."
+                            invisible="not can_validate_availability"/>
+                    <button name="action_reject"
+                            type="object"
+                            string="Reject"
+                            class="btn-secondary"
+                            groups="stock_internal_transfer_approval.group_stock_transfer_request_manager"
+                            help="Reject the request and cancel any linked pickings."
+                            invisible="state not in ('submitted','availability_validated','approved')"/>
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            class="btn-secondary"
+                            help="Cancel before approval. After approval, only managers can reject."
+                            invisible="state not in ('draft','submitted','availability_validated')"/>
+                    <button name="action_acknowledge"
+                            type="object"
+                            string="Acknowledge Receipt"
+                            class="btn-primary"
+                            help="Requester confirms the stock has been received."
+                            invisible="state != 'received'"/>
+                    <button name="%(stock_internal_transfer_approval.action_report_transfer_request)d"
+                            type="action"
+                            string="Print"
+                            class="btn-secondary"
+                            icon="fa-print"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,availability_validated,approved,received,acknowledged"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft'">
+                        Draft: add products, set source and destination warehouses, then click Submit.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'submitted'">
+                        Waiting for the source warehouse Inventory Officer to validate availability.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'availability_validated'">
+                        Waiting for a Transfer Request Manager to approve. Approval creates the outgoing and incoming pickings.
+                    </div>
+                    <div class="alert alert-primary" role="alert" invisible="state != 'approved'">
+                        Next: validate the Incoming Receipt at the destination warehouse.
+                        <span>Open the receipt here:</span>
+                        <button name="action_open_incoming_picking"
+                                type="object"
+                                class="btn btn-link p-0"
+                                string="Open Incoming Receipt"/>
+                    </div>
+                    <div class="alert alert-success" role="alert" invisible="state != 'received'">
+                        Receipt validated. Requester should acknowledge receipt to complete the transfer.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="requested_by_id" readonly="1"/>
+                            <field name="company_id" readonly="1"/>
+                            <field name="next_action" readonly="1"/>
+                            <field name="availability_validated_by_id" readonly="1"/>
+                            <field name="availability_validated_date" readonly="1"/>
+                            <field name="approved_by_id" readonly="1"/>
+                            <field name="approved_date" readonly="1"/>
+                            <field name="acknowledged_by_id" readonly="1"/>
+                            <field name="acknowledged_date" readonly="1"/>
+                            <field name="replenishment_source" readonly="1"/>
+                            <field name="replenishment_window_start" readonly="1"/>
+                            <field name="replenishment_window_end" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="dest_warehouse_id"
+                                   domain="[('id', 'in', allowed_dest_warehouse_ids)]"
+                                   readonly="not is_stock_manager"/>
+                            <field name="source_warehouse_id"
+                                   domain="[('id', 'in', allowed_source_warehouse_ids)]"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Products">
+                            <field name="line_ids">
+                                <list editable="bottom"
+                                      decoration-info="change_indicator == 'new'"
+                                      decoration-warning="change_indicator == 'modified'"
+                                      decoration-danger="change_indicator == 'excluded'">
+                                    <field name="change_indicator" widget="badge"/>
+                                    <field name="is_excluded" optional="hide"/>
+                                    <field name="baseline_product_id" optional="hide"/>
+                                    <field name="baseline_product_uom_id" optional="hide"/>
+                                    <field name="baseline_product_qty" optional="show"/>
+                                    <field name="product_id"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="source_qty_on_hand" optional="show"/>
+                                    <field name="source_qty_available" optional="hide"/>
+                                    <field name="dest_qty_on_hand" optional="show"/>
+                                    <field name="dest_qty_available" optional="hide"/>
+                                    <field name="product_qty"/>
+                                    <field name="excluded_by_id" optional="hide"/>
+                                    <field name="excluded_date" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Transfers">
+                            <group>
+                                <field name="picking_out_id" readonly="1"/>
+                                <field name="picking_in_id" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <field name="allowed_source_warehouse_ids" invisible="1"/>
+                    <field name="allowed_dest_warehouse_ids" invisible="1"/>
+                    <field name="is_stock_manager" invisible="1"/>
+                    <field name="can_validate_availability" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stock_transfer_request_search" model="ir.ui.view">
+        <field name="name">stock.transfer.request.search</field>
+        <field name="model">stock.transfer.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="requested_by_id"/>
+                <field name="source_warehouse_id"/>
+                <field name="dest_warehouse_id"/>
+                <filter name="state_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="state_submitted" string="Submitted" domain="[('state','=','submitted')]"/>
+                <filter name="state_availability_validated" string="Availability Validated" domain="[('state','=','availability_validated')]"/>
+                <filter name="state_approved" string="Approved" domain="[('state','=','approved')]"/>
+                <filter name="state_received" string="Received" domain="[('state','=','received')]"/>
+                <filter name="state_acknowledged" string="Acknowledged" domain="[('state','=','acknowledged')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_transfer_request" model="ir.actions.act_window">
+        <field name="name">Transfer Requests</field>
+        <field name="res_model">stock.transfer.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_stock_transfer_request_search"/>
+        <field name="context">{}</field>
+    </record>
+
+    <menuitem id="menu_stock_transfer_request"
+              name="Inter-warehouse Transfer Requests"
+              parent="stock.menu_stock_transfers"
+              action="action_stock_transfer_request"
+              sequence="5"
+              groups="stock_internal_transfer_approval.group_stock_transfer_request_user,stock_internal_transfer_approval.group_stock_transfer_request_manager,stock_internal_transfer_approval.group_warehouse_inventory_officer"/>
+</odoo>
+

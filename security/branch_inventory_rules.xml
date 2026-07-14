@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_branch_inventory_picking" model="ir.rule">
+        <field name="name">Warehouse Inventory: pickings in own warehouse</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="domain_force">['|', '&amp;', ('picking_type_id.code','=','incoming'), ('dest_warehouse_id','=',user.home_warehouse_id.id), '&amp;', ('picking_type_id.code','in',['outgoing','internal']), ('src_warehouse_id','=',user.home_warehouse_id.id)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_branch_inventory_move" model="ir.rule">
+        <field name="name">Warehouse Inventory: moves in own warehouse</field>
+        <field name="model_id" ref="stock.model_stock_move"/>
+        <field name="domain_force">[
+            '|',
+                '|',
+                    '&amp;', ('picking_id.picking_type_id.code','=','incoming'), ('picking_id.dest_warehouse_id','=',user.home_warehouse_id.id),
+                    '&amp;', ('picking_id.picking_type_id.code','in',['outgoing','internal']), ('picking_id.src_warehouse_id','=',user.home_warehouse_id.id),
+                '&amp;', ('scrap_id', '!=', False), ('scrap_id.scrap_location_id.usage', '=', 'view')
+        ]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_branch_inventory_move_line" model="ir.rule">
+        <field name="name">Warehouse Inventory: move lines in own warehouse</field>
+        <field name="model_id" ref="stock.model_stock_move_line"/>
+        <field name="domain_force">[
+            '|',
+                '|',
+                    '&amp;', ('picking_id.picking_type_id.code','=','incoming'), ('picking_id.dest_warehouse_id','=',user.home_warehouse_id.id),
+                    '&amp;', ('picking_id.picking_type_id.code','in',['outgoing','internal']), ('picking_id.src_warehouse_id','=',user.home_warehouse_id.id),
+                '&amp;', ('move_id.scrap_id', '!=', False), ('move_id.scrap_id.scrap_location_id.usage', '=', 'view')
+        ]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_branch_inventory_location" model="ir.rule">
+        <field name="name">Warehouse Inventory: locations in own warehouse</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="domain_force">['|', ('id','child_of', (user.home_warehouse_id and user.home_warehouse_id.view_location_id and user.home_warehouse_id.view_location_id.ids) or []), ('usage','=', 'transit')]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_branch_inventory_quant" model="ir.rule">
+        <field name="name">Warehouse Inventory: quants in own warehouse</field>
+        <field name="model_id" ref="stock.model_stock_quant"/>
+        <field name="domain_force">['|', ('location_id','child_of', (user.home_warehouse_id and user.home_warehouse_id.view_location_id and user.home_warehouse_id.view_location_id.ids) or []), ('location_id.usage','=','transit')]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_branch_inventory_warehouse" model="ir.rule">
+        <field name="name">Warehouse Inventory: own warehouse only</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="domain_force">['|', ('id','=',user.home_warehouse_id.id), ('id','in',user.allowed_request_warehouse_ids.ids)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_branch_inventory_picking_type" model="ir.rule">
+        <field name="name">Warehouse Inventory: picking types in own warehouse</field>
+        <field name="model_id" ref="stock.model_stock_picking_type"/>
+        <field name="domain_force">[('warehouse_id','=',user.home_warehouse_id.id)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_stock_manager_picking_all" model="ir.rule">
+        <field name="name">Stock Manager: pickings all</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+
+    <record id="rule_stock_manager_move_all" model="ir.rule">
+        <field name="name">Stock Manager: moves all</field>
+        <field name="model_id" ref="stock.model_stock_move"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+
+    <record id="rule_stock_manager_move_line_all" model="ir.rule">
+        <field name="name">Stock Manager: move lines all</field>
+        <field name="model_id" ref="stock.model_stock_move_line"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+
+    <record id="rule_stock_manager_location_all" model="ir.rule">
+        <field name="name">Stock Manager: locations all</field>
+        <field name="model_id" ref="stock.model_stock_location"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+
+    <record id="rule_stock_manager_quant_all" model="ir.rule">
+        <field name="name">Stock Manager: quants all</field>
+        <field name="model_id" ref="stock.model_stock_quant"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+
+    <record id="rule_stock_manager_warehouse_all" model="ir.rule">
+        <field name="name">Stock Manager: warehouses all</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+
+    <record id="rule_stock_manager_picking_type_all" model="ir.rule">
+        <field name="name">Stock Manager: picking types all</field>
+        <field name="model_id" ref="stock.model_stock_picking_type"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+</odoo>

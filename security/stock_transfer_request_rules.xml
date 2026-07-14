@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_stock_transfer_request_user_own" model="ir.rule">
+        <field name="name">Transfer Requests: own only</field>
+        <field name="model_id" ref="model_stock_transfer_request"/>
+        <field name="domain_force">['|', ('requested_by_id','=',user.id), ('source_warehouse_id','=',user.home_warehouse_id.id)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_stock_transfer_request_user'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="rule_stock_transfer_request_manager_all" model="ir.rule">
+        <field name="name">Transfer Requests: manager all</field>
+        <field name="model_id" ref="model_stock_transfer_request"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_stock_transfer_request_manager'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_stock_transfer_request_io_dest" model="ir.rule">
+        <field name="name">Transfer Requests: source warehouse IO</field>
+        <field name="model_id" ref="model_stock_transfer_request"/>
+        <field name="domain_force">[('source_warehouse_id','=',user.home_warehouse_id.id)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="0"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="rule_stock_transfer_request_line_user_own" model="ir.rule">
+        <field name="name">Transfer Request Lines: own only</field>
+        <field name="model_id" ref="model_stock_transfer_request_line"/>
+        <field name="domain_force">['|', ('request_id.requested_by_id','=',user.id), ('request_id.source_warehouse_id','=',user.home_warehouse_id.id)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_stock_transfer_request_user'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <record id="rule_stock_transfer_request_line_manager_all" model="ir.rule">
+        <field name="name">Transfer Request Lines: manager all</field>
+        <field name="model_id" ref="model_stock_transfer_request_line"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_stock_transfer_request_manager'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <record id="rule_stock_transfer_request_line_io_dest" model="ir.rule">
+        <field name="name">Transfer Request Lines: source warehouse IO</field>
+        <field name="model_id" ref="model_stock_transfer_request_line"/>
+        <field name="domain_force">[('request_id.source_warehouse_id','=',user.home_warehouse_id.id)]</field>
+        <field name="groups" eval="[(4, ref('stock_internal_transfer_approval.group_warehouse_inventory_officer'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+</odoo>

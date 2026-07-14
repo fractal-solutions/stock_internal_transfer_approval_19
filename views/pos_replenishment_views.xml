@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_pos_replenishment_config_tree" model="ir.ui.view">
+        <field name="name">stock.pos.replenishment.config.tree</field>
+        <field name="model">stock.pos.replenishment.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="enabled"/>
+                <field name="scheduler_enabled"/>
+                <field name="company_id"/>
+                <field name="source_warehouse_id"/>
+                <field name="dest_warehouse_id"/>
+                <field name="pending_request_policy"/>
+                <field name="last_run_status" widget="badge"/>
+                <field name="last_run_at"/>
+                <field name="last_successful_run_at"/>
+                <field name="last_request_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_pos_replenishment_config_form" model="ir.ui.view">
+        <field name="name">stock.pos.replenishment.config.form</field>
+        <field name="model">stock.pos.replenishment.config</field>
+        <field name="arch" type="xml">
+            <form string="POS Replenishment Configuration">
+                <header>
+                    <button
+                        name="action_run_now"
+                        type="object"
+                        string="Run Now"
+                        class="btn-primary"
+                    />
+                    <button
+                        name="action_reset_demand_window"
+                        type="object"
+                        string="Reset Demand Window"
+                        class="btn-secondary"
+                        confirm="This clears Last Successful Run so the next run uses Initial Lookback Days again. Continue?"
+                    />
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="scheduler_enabled">
+                        Scheduled POS replenishment is globally disabled. Enable it in Inventory Settings for scheduled runs.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active"/>
+                            <field name="enabled"/>
+                            <field name="scheduler_enabled" readonly="1"/>
+                            <field name="company_id"/>
+                            <field name="request_user_id"/>
+                            <field name="auto_submit"/>
+                        </group>
+                        <group>
+                            <field name="source_warehouse_id"/>
+                            <field name="dest_warehouse_id"/>
+                            <field name="last_run_status" readonly="1"/>
+                            <field name="last_run_at" readonly="1"/>
+                            <field name="last_successful_run_at" readonly="1"/>
+                            <field name="last_request_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Scope">
+                            <group>
+                                <field
+                                    name="pos_config_ids"
+                                    widget="many2many_tags"
+                                />
+                                <field
+                                    name="product_ids"
+                                    widget="many2many_tags"
+                                />
+                                <field name="min_line_qty"/>
+                                <field name="initial_lookback_days"/>
+                                <field name="note"/>
+                            </group>
+                        </page>
+
+                        <page string="Quantity Rules">
+                            <group>
+                                <group string="Buffer">
+                                    <field name="replenishment_mode"/>
+                                    <field name="buffer_value"/>
+                                </group>
+                                <group string="Smart Restock">
+                                    <field name="dest_stock_policy"/>
+                                    <field name="dest_safety_stock_days"/>
+                                    <field name="velocity_lookback_days"/>
+                                </group>
+                            </group>
+                            <div class="alert alert-info mt-3" role="alert">
+                                <strong>How it works:</strong> When "Deduct Destination Stock" is enabled, the quantity already on hand at the destination warehouse is subtracted from the replenishment need to prevent overstocking. Safety Stock Days ensures a minimum days-of-cover is maintained. Products are ranked by sales velocity so the highest-demand items appear first on the transfer request.
+                            </div>
+                        </page>
+
+                        <page string="Schedule">
+                            <group>
+                                <group string="Run Days">
+                                    <field name="run_monday"/>
+                                    <field name="run_tuesday"/>
+                                    <field name="run_wednesday"/>
+                                    <field name="run_thursday"/>
+                                    <field name="run_friday"/>
+                                    <field name="run_saturday"/>
+                                    <field name="run_sunday"/>
+                                </group>
+                                <group string="Pending Request Behavior">
+                                    <field name="pending_request_policy"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Run Diagnostics">
+                            <group>
+                                <field name="last_run_window_start" readonly="1"/>
+                                <field name="last_run_window_end" readonly="1"/>
+                                <field name="last_demand_product_count" readonly="1"/>
+                                <field name="last_demand_total_qty" readonly="1"/>
+                                <field name="last_run_message" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stock_pos_replenishment_config_search" model="ir.ui.view">
+        <field name="name">stock.pos.replenishment.config.search</field>
+        <field name="model">stock.pos.replenishment.config</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="source_warehouse_id"/>
+                <field name="dest_warehouse_id"/>
+                <filter name="enabled" string="Enabled" domain="[('enabled', '=', True)]"/>
+                <filter name="disabled" string="Disabled" domain="[('enabled', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_pos_replenishment_config" model="ir.actions.act_window">
+        <field name="name">POS Replenishment</field>
+        <field name="res_model">stock.pos.replenishment.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_stock_pos_replenishment_config_search"/>
+    </record>
+
+    <menuitem
+        id="menu_stock_pos_replenishment_config"
+        name="POS Replenishment"
+        parent="stock.menu_stock_procurement"
+        action="action_stock_pos_replenishment_config"
+        sequence="45"
+        groups="stock.group_stock_manager"
+    />
+</odoo>
